@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Explorer - Google Drive Style</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Google Sans', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            color: #202124;
+        }
+
+        .header {
+            background: white;
+            border-bottom: 1px solid #dadce0;
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 1px 2px 0 rgba(60,64,67,.3), 0 1px 3px 1px rgba(60,64,67,.15);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 22px;
+            font-weight: 400;
+            color: #5f6368;
+        }
+
+        .logo-icon {
+            width: 24px;
+            height: 24px;
+            background: #4285f4;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14px;
+        }
+
+        .search-container {
+            position: relative;
+            width: 400px;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 8px 16px 8px 40px;
+            border: 1px solid #dadce0;
+            border-radius: 8px;
+            font-size: 14px;
+            background: #f8f9fa;
+            transition: all 0.2s ease;
+        }
+
+        .search-box:focus {
+            outline: none;
+            background: white;
+            border-color: #4285f4;
+            box-shadow: 0 0 0 1px #4285f4;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #5f6368;
+            font-size: 16px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: 1px solid #dadce0;
+            border-radius: 4px;
+            background: white;
+            color: #5f6368;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background: #f8f9fa;
+            border-color: #5f6368;
+        }
+
+        .btn-primary {
+            background: #4285f4;
+            color: white;
+            border-color: #4285f4;
+        }
+
+        .btn-primary:hover {
+            background: #3367d6;
+            border-color: #3367d6;
+        }
+
+        .main-container {
+            display: flex;
+            height: calc(100vh - 73px);
+        }
+
+        .sidebar {
+            width: 280px;
+            background: white;
+            border-right: 1px solid #dadce0;
+            padding: 16px 0;
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 24px;
+            cursor: pointer;
+            color: #5f6368;
+            font-size: 14px;
+            transition: background-color 0.2s ease;
+        }
+
+        .sidebar-item:hover {
+            background: #f8f9fa;
+        }
+
+        .sidebar-item.active {
+            background: #e8f0fe;
+            color: #1a73e8;
+        }
+
+        .sidebar-icon {
+            margin-right: 16px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .content-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: white;
+        }
+
+        .breadcrumb {
+            padding: 16px 24px;
+            border-bottom: 1px solid #dadce0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #5f6368;
+        }
+
+        .breadcrumb-item {
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 4px;
+            transition: background-color 0.2s ease;
+        }
+
+        .breadcrumb-item:hover {
+            background: #f8f9fa;
+        }
+
+        .breadcrumb-separator {
+            color: #dadce0;
+        }
+
+        .toolbar {
+            padding: 16px 24px;
+            border-bottom: 1px solid #dadce0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .view-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .view-btn {
+            padding: 8px;
+            border: 1px solid #dadce0;
+            background: white;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+        }
+
+        .view-btn.active {
+            background: #e8f0fe;
+            border-color: #4285f4;
+            color: #1a73e8;
+        }
+
+        .file-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 16px;
+            padding: 24px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .file-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 16px;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .file-item:hover {
+            background: #f8f9fa;
+            border-color: #dadce0;
+            box-shadow: 0 1px 3px 0 rgba(60,64,67,.3), 0 1px 2px 0 rgba(60,64,67,.15);
+        }
+
+        .file-icon {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 8px;
+            border-radius: 4px;
+        }
+
+        .file-icon.folder {
+            background: #fce8e6;
+            color: #d93025;
+        }
+
+        .file-icon.html {
+            background: #e8f0fe;
+            color: #1a73e8;
+        }
+
+        .file-icon.css {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .file-icon.js {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+
+        .file-icon.json {
+            background: #f3e5f5;
+            color: #7b1fa2;
+        }
+
+        .file-icon.md {
+            background: #e8f5e8;
+            color: #388e3c;
+        }
+
+        .file-icon.default {
+            background: #f5f5f5;
+            color: #757575;
+        }
+
+        .file-name {
+            font-size: 14px;
+            font-weight: 400;
+            text-align: center;
+            word-break: break-word;
+            line-height: 1.4;
+            max-width: 100%;
+        }
+
+        .file-list {
+            display: none;
+            flex-direction: column;
+            padding: 0;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .file-list.active {
+            display: flex;
+        }
+
+        .file-grid.active {
+            display: grid;
+        }
+
+        .file-grid:not(.active) {
+            display: none;
+        }
+
+        .list-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 24px;
+            border-bottom: 1px solid #f1f3f4;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .list-item:hover {
+            background: #f8f9fa;
+        }
+
+        .list-icon {
+            width: 24px;
+            height: 24px;
+            margin-right: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .list-name {
+            flex: 1;
+            font-size: 14px;
+        }
+
+        .list-size {
+            font-size: 12px;
+            color: #5f6368;
+            margin-left: 16px;
+        }
+
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 200px;
+            color: #5f6368;
+            font-size: 14px;
+        }
+
+        .error {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 200px;
+            color: #d93025;
+            font-size: 14px;
+        }
+
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 200px;
+            color: #5f6368;
+            font-size: 14px;
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 768px) {
+            .search-container {
+                width: 200px;
+            }
+            
+            .sidebar {
+                width: 200px;
+            }
+            
+            .file-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+                gap: 12px;
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-left">
+            <div class="logo">
+                <div class="logo-icon">📁</div>
+                <span>File Explorer</span>
+            </div>
+            <div class="search-container">
+                <div class="search-icon">🔍</div>
+                <input type="text" class="search-box" placeholder="Search in files" id="searchInput">
+            </div>
+        </div>
+        <div class="header-right">
+            <button class="btn" onclick="refreshFiles()">
+                <span>🔄</span>
+                Refresh
+            </button>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <div class="sidebar">
+            <div class="sidebar-item active" onclick="navigateToFolder('')">
+                <div class="sidebar-icon">📁</div>
+                <span>My Files</span>
+            </div>
+            <div class="sidebar-item" onclick="showRecentFiles()">
+                <div class="sidebar-icon">🕒</div>
+                <span>Recent</span>
+            </div>
+            <div class="sidebar-item" onclick="showStarredFiles()">
+                <div class="sidebar-icon">⭐</div>
+                <span>Starred</span>
+            </div>
+            <div class="sidebar-item" onclick="showTrash()">
+                <div class="sidebar-icon">🗑️</div>
+                <span>Trash</span>
+            </div>
+        </div>
+
+        <div class="content-area">
+            <div class="breadcrumb" id="breadcrumb">
+                <div class="breadcrumb-item" onclick="navigateToFolder('')">My Files</div>
+            </div>
+
+            <div class="toolbar">
+                <div class="view-controls">
+                    <button class="view-btn active" onclick="setViewMode('grid')" id="gridViewBtn">
+                        <span>⊞</span>
+                    </button>
+                    <button class="view-btn" onclick="setViewMode('list')" id="listViewBtn">
+                        <span>☰</span>
+                    </button>
+                </div>
+                <div id="fileCount">0 items</div>
+            </div>
+
+            <div class="file-grid active" id="fileGrid">
+                <div class="loading">Loading files...</div>
+            </div>
+
+            <div class="file-list" id="fileList">
+                <div class="loading">Loading files...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let directoryData = null;
+        let currentPath = '';
+        let currentView = 'grid';
+        let searchQuery = '';
+        let recentFiles = JSON.parse(localStorage.getItem('recentFiles') || '[]');
+        let starredFiles = JSON.parse(localStorage.getItem('starredFiles') || '[]');
+        let currentMode = 'files'; // 'files', 'recent', 'starred', 'trash'
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDirectoryStructure();
+            setupSearch();
+            updateSidebar();
+        });
+
+        // Load directory structure from server
+        async function loadDirectoryStructure() {
+            try {
+                const response = await fetch('/api/directory');
+                if (!response.ok) {
+                    throw new Error('Failed to load directory structure');
+                }
+                directoryData = await response.json();
+                navigateToFolder('');
+            } catch (error) {
+                console.error('Error loading directory structure:', error);
+                showError('Error loading directory structure. Please make sure the server is running.');
+            }
+        }
+
+        // Navigate to a specific folder
+        function navigateToFolder(path) {
+            currentPath = path;
+            updateBreadcrumb();
+            renderCurrentFolder();
+        }
+
+        // Update breadcrumb navigation
+        function updateBreadcrumb() {
+            const breadcrumb = document.getElementById('breadcrumb');
+            
+            if (currentMode === 'recent') {
+                breadcrumb.innerHTML = '<div class="breadcrumb-item">Recent</div>';
+            } else if (currentMode === 'starred') {
+                breadcrumb.innerHTML = '<div class="breadcrumb-item">Starred</div>';
+            } else if (currentMode === 'trash') {
+                breadcrumb.innerHTML = '<div class="breadcrumb-item">Trash</div>';
+            } else {
+                const pathParts = currentPath ? currentPath.split('/').filter(p => p) : [];
+                
+                breadcrumb.innerHTML = '<div class="breadcrumb-item" onclick="navigateToFolder(\'\')">My Files</div>';
+                
+                let currentPathAccumulator = '';
+                pathParts.forEach((part, index) => {
+                    currentPathAccumulator += (currentPathAccumulator ? '/' : '') + part;
+                    const separator = document.createElement('span');
+                    separator.className = 'breadcrumb-separator';
+                    separator.textContent = '›';
+                    
+                    const item = document.createElement('div');
+                    item.className = 'breadcrumb-item';
+                    item.textContent = part;
+                    item.onclick = () => navigateToFolder(currentPathAccumulator);
+                    
+                    breadcrumb.appendChild(separator);
+                    breadcrumb.appendChild(item);
+                });
+            }
+        }
+
+        // Get current folder contents
+        function getCurrentFolderContents() {
+            if (!directoryData) return [];
+            
+            if (currentPath === '') {
+                return directoryData.children || [];
+            }
+            
+            const pathParts = currentPath.split('/').filter(p => p);
+            let current = directoryData;
+            
+            for (const part of pathParts) {
+                if (current.children) {
+                    current = current.children.find(child => child.name === part);
+                    if (!current) return [];
+                } else {
+                    return [];
+                }
+            }
+            
+            return current.children || [];
+        }
+
+        // Render current folder
+        function renderCurrentFolder() {
+            let contents;
+            
+            if (currentMode === 'recent') {
+                contents = getRecentFiles();
+            } else if (currentMode === 'starred') {
+                contents = getStarredFiles();
+            } else if (currentMode === 'trash') {
+                contents = getTrashFiles();
+            } else {
+                contents = getCurrentFolderContents();
+            }
+            
+            const filteredContents = searchQuery ? filterContentsGlobally(contents) : contents;
+            
+            renderGrid(filteredContents);
+            renderList(filteredContents);
+            updateFileCount(filteredContents);
+        }
+
+        // Filter contents based on search query (globally across all folders)
+        function filterContentsGlobally(contents) {
+            if (!searchQuery) return contents;
+            
+            if (currentMode === 'files') {
+                // For file mode, search globally across all subfolders
+                return searchInDirectory(directoryData, searchQuery);
+            } else {
+                // For other modes, filter the current contents
+                return contents.filter(item => 
+                    item.name.toLowerCase().includes(searchQuery.toLowerCase())
+                );
+            }
+        }
+
+        // Recursively search in directory structure
+        function searchInDirectory(item, query) {
+            const results = [];
+            const queryLower = query.toLowerCase();
+            
+            if (!item) return results;
+            
+            if (item.type === 'file') {
+                if (item.name.toLowerCase().includes(queryLower)) {
+                    results.push(item);
+                }
+            } else if (item.children) {
+                item.children.forEach(child => {
+                    results.push(...searchInDirectory(child, query));
+                });
+            }
+            
+            return results;
+        }
+
+        // Render grid view
+        function renderGrid(contents) {
+            const grid = document.getElementById('fileGrid');
+            
+            if (contents.length === 0) {
+                grid.innerHTML = '<div class="empty-state"><div class="empty-icon">📁</div><div>This folder is empty</div></div>';
+                return;
+            }
+            
+            grid.innerHTML = '';
+            contents.forEach(item => {
+                const fileItem = createFileItem(item, 'grid');
+                grid.appendChild(fileItem);
+            });
+        }
+
+        // Render list view
+        function renderList(contents) {
+            const list = document.getElementById('fileList');
+            
+            if (contents.length === 0) {
+                list.innerHTML = '<div class="empty-state"><div class="empty-icon">📁</div><div>This folder is empty</div></div>';
+                return;
+            }
+            
+            list.innerHTML = '';
+            contents.forEach(item => {
+                const listItem = createFileItem(item, 'list');
+                list.appendChild(listItem);
+            });
+        }
+
+        // Create file item for both grid and list views
+        function createFileItem(item, view) {
+            const isFolder = item.type === 'folder';
+            const extension = isFolder ? 'folder' : item.name.split('.').pop().toLowerCase();
+            const isStarred = starredFiles.includes(item.path);
+            
+            if (view === 'grid') {
+                const fileItem = document.createElement('div');
+                fileItem.className = 'file-item';
+                
+                if (!isFolder) {
+                    fileItem.onclick = (e) => {
+                        e.preventDefault();
+                        addToRecent(item.path);
+                        window.open(`/api/file/${item.path}`, '_blank');
+                    };
+                } else {
+                    fileItem.onclick = (e) => {
+                        e.preventDefault();
+                        navigateToFolder(currentPath ? `${currentPath}/${item.name}` : item.name);
+                    };
+                }
+                
+                const icon = document.createElement('div');
+                icon.className = `file-icon ${extension}`;
+                icon.textContent = getFileIcon(extension);
+                
+                const name = document.createElement('div');
+                name.className = 'file-name';
+                name.textContent = item.name;
+                
+                // Add star button for files
+                if (!isFolder) {
+                    const starButton = document.createElement('div');
+                    starButton.className = 'star-button';
+                    starButton.innerHTML = isStarred ? '⭐' : '☆';
+                    starButton.style.cssText = 'position: absolute; top: 8px; right: 8px; cursor: pointer; font-size: 16px; z-index: 10;';
+                    starButton.onclick = (e) => {
+                        e.stopPropagation();
+                        toggleStarred(item.path);
+                        starButton.innerHTML = starredFiles.includes(item.path) ? '⭐' : '☆';
+                    };
+                    fileItem.style.position = 'relative';
+                    fileItem.appendChild(starButton);
+                }
+                
+                fileItem.appendChild(icon);
+                fileItem.appendChild(name);
+                
+                return fileItem;
+            } else {
+                const listItem = document.createElement('div');
+                listItem.className = 'list-item';
+                
+                if (!isFolder) {
+                    listItem.onclick = (e) => {
+                        e.preventDefault();
+                        addToRecent(item.path);
+                        window.open(`/api/file/${item.path}`, '_blank');
+                    };
+                } else {
+                    listItem.onclick = (e) => {
+                        e.preventDefault();
+                        navigateToFolder(currentPath ? `${currentPath}/${item.name}` : item.name);
+                    };
+                }
+                
+                const icon = document.createElement('div');
+                icon.className = `list-icon`;
+                icon.textContent = getFileIcon(extension);
+                
+                const name = document.createElement('div');
+                name.className = 'list-name';
+                name.textContent = item.name;
+                
+                const size = document.createElement('div');
+                size.className = 'list-size';
+                size.textContent = isFolder ? 'Folder' : formatFileSize(item.size || 0);
+                
+                // Add star button for files
+                if (!isFolder) {
+                    const starButton = document.createElement('div');
+                    starButton.className = 'star-button';
+                    starButton.innerHTML = isStarred ? '⭐' : '☆';
+                    starButton.style.cssText = 'cursor: pointer; font-size: 16px; margin-left: 8px;';
+                    starButton.onclick = (e) => {
+                        e.stopPropagation();
+                        toggleStarred(item.path);
+                        starButton.innerHTML = starredFiles.includes(item.path) ? '⭐' : '☆';
+                    };
+                    size.appendChild(starButton);
+                }
+                
+                listItem.appendChild(icon);
+                listItem.appendChild(name);
+                listItem.appendChild(size);
+                
+                return listItem;
+            }
+        }
+
+        // Get appropriate icon for file type
+        function getFileIcon(extension) {
+            const icons = {
+                'folder': '📁',
+                'html': '🌐',
+                'css': '🎨',
+                'js': '📜',
+                'json': '📋',
+                'md': '📝',
+                'txt': '📄',
+                'py': '🐍',
+                'java': '☕',
+                'cpp': '⚙️',
+                'c': '⚙️',
+                'php': '🐘',
+                'rb': '💎',
+                'go': '🐹',
+                'rs': '🦀',
+                'ts': '📘',
+                'tsx': '⚛️',
+                'jsx': '⚛️',
+                'vue': '💚',
+                'svelte': '🧡',
+                'xml': '📄',
+                'yaml': '⚙️',
+                'yml': '⚙️',
+                'sql': '🗄️',
+                'sh': '🐚',
+                'bat': '🖥️',
+                'ps1': '🖥️',
+                'exe': '⚙️',
+                'dll': '⚙️',
+                'png': '🖼️',
+                'jpg': '🖼️',
+                'jpeg': '🖼️',
+                'gif': '🖼️',
+                'svg': '🖼️',
+                'ico': '🖼️',
+                'pdf': '📕',
+                'doc': '📄',
+                'docx': '📄',
+                'xls': '📊',
+                'xlsx': '📊',
+                'ppt': '📊',
+                'pptx': '📊',
+                'zip': '📦',
+                'rar': '📦',
+                '7z': '📦',
+                'tar': '📦',
+                'gz': '📦'
+            };
+            return icons[extension] || '📄';
+        }
+
+        // Format file size
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+        }
+
+        // Set view mode
+        function setViewMode(mode) {
+            currentView = mode;
+            
+            // Update button states
+            document.getElementById('gridViewBtn').classList.toggle('active', mode === 'grid');
+            document.getElementById('listViewBtn').classList.toggle('active', mode === 'list');
+            
+            // Show/hide views
+            document.getElementById('fileGrid').classList.toggle('active', mode === 'grid');
+            document.getElementById('fileList').classList.toggle('active', mode === 'list');
+        }
+
+        // Setup search functionality
+        function setupSearch() {
+            const searchInput = document.getElementById('searchInput');
+            searchInput.addEventListener('input', function(e) {
+                searchQuery = e.target.value;
+                renderCurrentFolder();
+            });
+        }
+
+        // Update file count
+        function updateFileCount(contents) {
+            const count = contents.length;
+            document.getElementById('fileCount').textContent = `${count} item${count !== 1 ? 's' : ''}`;
+        }
+
+        // Refresh files
+        function refreshFiles() {
+            loadDirectoryStructure();
+        }
+
+        // Show error message
+        function showError(message) {
+            document.getElementById('fileGrid').innerHTML = `<div class="error">${message}</div>`;
+            document.getElementById('fileList').innerHTML = `<div class="error">${message}</div>`;
+        }
+
+        // Get recent files
+        function getRecentFiles() {
+            return recentFiles.map(filePath => {
+                const pathParts = filePath.split('/');
+                const fileName = pathParts[pathParts.length - 1];
+                return {
+                    name: fileName,
+                    path: filePath,
+                    type: 'file',
+                    size: 0,
+                    isRecent: true
+                };
+            });
+        }
+
+        // Get starred files
+        function getStarredFiles() {
+            return starredFiles.map(filePath => {
+                const pathParts = filePath.split('/');
+                const fileName = pathParts[pathParts.length - 1];
+                return {
+                    name: fileName,
+                    path: filePath,
+                    type: 'file',
+                    size: 0,
+                    isStarred: true
+                };
+            });
+        }
+
+        // Get trash files (placeholder)
+        function getTrashFiles() {
+            return [];
+        }
+
+        // Add file to recent files
+        function addToRecent(filePath) {
+            // Remove if already exists
+            recentFiles = recentFiles.filter(path => path !== filePath);
+            // Add to beginning
+            recentFiles.unshift(filePath);
+            // Keep only last 20 files
+            recentFiles = recentFiles.slice(0, 20);
+            // Save to localStorage
+            localStorage.setItem('recentFiles', JSON.stringify(recentFiles));
+        }
+
+        // Toggle starred status
+        function toggleStarred(filePath) {
+            const index = starredFiles.indexOf(filePath);
+            if (index > -1) {
+                starredFiles.splice(index, 1);
+            } else {
+                starredFiles.push(filePath);
+            }
+            localStorage.setItem('starredFiles', JSON.stringify(starredFiles));
+            updateSidebar();
+        }
+
+        // Update sidebar active states
+        function updateSidebar() {
+            document.querySelectorAll('.sidebar-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            const activeItem = document.querySelector(`[onclick*="${currentMode}"]`);
+            if (activeItem) {
+                activeItem.classList.add('active');
+            }
+        }
+
+        // Sidebar navigation functions
+        function showRecentFiles() {
+            currentMode = 'recent';
+            currentPath = '';
+            updateSidebar();
+            updateBreadcrumb();
+            renderCurrentFolder();
+        }
+
+        function showStarredFiles() {
+            currentMode = 'starred';
+            currentPath = '';
+            updateSidebar();
+            updateBreadcrumb();
+            renderCurrentFolder();
+        }
+
+        function showTrash() {
+            currentMode = 'trash';
+            currentPath = '';
+            updateSidebar();
+            updateBreadcrumb();
+            renderCurrentFolder();
+        }
+
+        // Navigate to folder (reset mode to files)
+        function navigateToFolder(path) {
+            currentMode = 'files';
+            currentPath = path;
+            updateSidebar();
+            updateBreadcrumb();
+            renderCurrentFolder();
+        }
+    </script>
+</body>
+</html>
