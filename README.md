@@ -1,6 +1,6 @@
 # Directory Structure Viewer
 
-A modern web application that displays your project's directory structure in an interactive tree format.
+A Google Drive-style file explorer that displays your project's directory structure with search, recent files, starred files, and the ability to open HTML files directly in the browser.
 
 ## Features
 
