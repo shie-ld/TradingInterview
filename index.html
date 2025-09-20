@@ -238,6 +238,7 @@
             transition: all 0.2s ease;
             text-decoration: none;
             color: inherit;
+            position: relative;
         }
 
         .file-item:hover {
@@ -391,6 +392,15 @@
             opacity: 0.5;
         }
 
+        .star-button {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            z-index: 10;
+        }
+
         @media (max-width: 768px) {
             .search-container {
                 width: 200px;
@@ -491,10 +501,10 @@
             updateSidebar();
         });
 
-        // Load directory structure from server
+        // Load directory structure from static JSON file
         async function loadDirectoryStructure() {
             try {
-                const response = await fetch('/api/directory');
+                const response = await fetch('./public/directory.json');
                 if (!response.ok) {
                     throw new Error('Failed to load directory structure');
                 }
@@ -502,7 +512,7 @@
                 navigateToFolder('');
             } catch (error) {
                 console.error('Error loading directory structure:', error);
-                showError('Error loading directory structure. Please make sure the server is running.');
+                showError('Error loading directory structure. Please make sure the directory.json file exists.');
             }
         }
 
@@ -671,7 +681,8 @@
                     fileItem.onclick = (e) => {
                         e.preventDefault();
                         addToRecent(item.path);
-                        window.open(`/api/file/${item.path}`, '_blank');
+                        // For static version, open files directly
+                        window.open(`./${item.path}`, '_blank');
                     };
                 } else {
                     fileItem.onclick = (e) => {
@@ -693,13 +704,11 @@
                     const starButton = document.createElement('div');
                     starButton.className = 'star-button';
                     starButton.innerHTML = isStarred ? '⭐' : '☆';
-                    starButton.style.cssText = 'position: absolute; top: 8px; right: 8px; cursor: pointer; font-size: 16px; z-index: 10;';
                     starButton.onclick = (e) => {
                         e.stopPropagation();
                         toggleStarred(item.path);
                         starButton.innerHTML = starredFiles.includes(item.path) ? '⭐' : '☆';
                     };
-                    fileItem.style.position = 'relative';
                     fileItem.appendChild(starButton);
                 }
                 
@@ -715,7 +724,8 @@
                     listItem.onclick = (e) => {
                         e.preventDefault();
                         addToRecent(item.path);
-                        window.open(`/api/file/${item.path}`, '_blank');
+                        // For static version, open files directly
+                        window.open(`./${item.path}`, '_blank');
                     };
                 } else {
                     listItem.onclick = (e) => {
